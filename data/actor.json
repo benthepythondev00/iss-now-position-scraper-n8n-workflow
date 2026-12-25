@@ -1,0 +1,36 @@
+{
+  "actor": "benthepythondev/iss-now-position-scraper",
+  "actor_id": "zZB8cbRkJ8HBia7MT",
+  "name": "iss-now-position-scraper",
+  "title": "ISS Now Position Scraper",
+  "description": "Collect live ISS position records and export timestamp, latitude and longitude as structured JSON, CSV or Excel data.",
+  "categories": [
+    "OTHER",
+    "DEVELOPER_TOOLS",
+    "AUTOMATION"
+  ],
+  "store_url": "https://apify.com/benthepythondev/iss-now-position-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/iss-now-position-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/iss-now-position-scraper",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "title": "Actor Start",
+      "is_one_time": true
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.003,
+      "title": "result",
+      "is_one_time": false
+    }
+  ],
+  "upcoming_pricing": null,
+  "stats": {
+    "total_runs": 129,
+    "total_users": 2,
+    "monthly_users": 1
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~iss-now-position-scraper"
+}

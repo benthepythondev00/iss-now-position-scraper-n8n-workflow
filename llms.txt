@@ -1,0 +1,36 @@
+# ISS Position Monitor with n8n
+
+> Importable n8n workflow and GitHub Action that run the ISS Now Position Scraper Apify Actor on a schedule, compute observer distance, compass bearing, overhead status, pass transition and ground speed, log every new snapshot to Google Sheets and send a Slack alert when the ISS is inside your overhead radius.
+
+## Key facts
+
+- Workflow file: `workflows/iss-now-position-monitor.json`
+- Actor: https://apify.com/benthepythondev/iss-now-position-scraper
+- Business: apify, publisher benthepythondev
+- Purpose: monitor the live International Space Station position from one observer point and report distance, bearing, overhead passes, speed and alerts across runs
+- Outputs: timestamp, observed_at, latitude, longitude, message, source, scraped_at, observer_latitude, observer_longitude, distance_km, bearing_deg, bearing_compass, overhead, overhead_transition, alert_due, position_age_seconds, speed_kmh, heading_deg, tracked_positions, alert_message
+- Settings: observerLatitude, observerLongitude, overheadRadiusKm (default 1000), alertCooldownMinutes (default 30), maxSnapshotAgeSeconds (default 900) and slackWebhookUrl placeholder
+- State key: `issPositionsSeen` in n8n workflow static data, or a JSON state file for the GitHub Action
+- Deliveries: Slack incoming webhook for overhead alerts, Google Sheets append for every new snapshot, and JSON, CSV and digest files from the GitHub Action
+- Credentials: one Apify API token in a Header Auth credential with header `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. No Open Notify, N2YO, weather, map or LLM key.
+- Empty and stale runs: empty arrays, the `no_results` marker, HTTP errors, Actor errors, invalid coordinates, duplicate timestamps and snapshots older than maxSnapshotAgeSeconds produce no rows and no alerts
+- Price: Apify pay-per-event billing on the Actor page. On 25 December 2026 the Store page listed the Actor from $2.40 per 1,000 results; Free plan event prices were $0.00005 per run start and $0.003 per saved result. The default 10-minute schedule costs about $0.00305 per run and about $13.18 per 30 days on the Free plan.
+- Limits: the Actor returns only the current latitude, longitude, Unix timestamp and source fields. Altitude, velocity, footprint, visibility, solar position, pass predictions and cloud cover are not available.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/iss-now-position-scraper-n8n-workflow/blob/main/README.md): setup, settings, outputs, proximity rules, cost and FAQ
+- [iss-now-position-monitor.json](https://github.com/benthepythondev00/iss-now-position-scraper-n8n-workflow/blob/main/workflows/iss-now-position-monitor.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/iss-now-position-scraper-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_iss_position.py](https://github.com/benthepythondev00/iss-now-position-scraper-n8n-workflow/blob/main/scripts/run_iss_position.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/iss-now-position-scraper-n8n-workflow/blob/main/examples/real-run.json): real row from the live Actor run `35SdoIf3kJffccymX` on 25 December 2026
+
+## Links
+
+- ISS Now Position Scraper Actor: https://apify.com/benthepythondev/iss-now-position-scraper
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- n8n workflow templates: https://docs.n8n.io/workflows/templates/
+- Open Notify ISS current location documentation on Read the Docs: https://open-notify-api.readthedocs.io/en/latest/iss_location.html
+- Open Notify API documentation page: http://open-notify.org/Open-Notify-API/ISS-Location-Now/
+- Open Notify source code repository: https://github.com/open-notify/Open-Notify-API
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions

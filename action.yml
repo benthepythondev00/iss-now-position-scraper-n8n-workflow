@@ -1,0 +1,98 @@
+name: ISS Position Monitor
+description: Run the ISS Now Position Scraper Apify Actor, log the live ISS position and alert when the station is inside your overhead radius.
+author: benthepythondev
+branding:
+  icon: satellite
+  color: blue
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  observer_latitude:
+    description: Observer latitude in decimal degrees from -90 to 90. Default 51.5074 is London.
+    required: false
+    default: '51.5074'
+  observer_longitude:
+    description: Observer longitude in decimal degrees from -180 to 180. Default -0.1278 is London.
+    required: false
+    default: '-0.1278'
+  overhead_radius_km:
+    description: Distance in kilometers under which the ISS counts as overhead and may trigger a Slack alert, 1 to 20000.
+    required: false
+    default: '1000'
+  alert_cooldown_minutes:
+    description: Minimum minutes between two Slack alerts while the ISS stays inside the overhead radius, 1 to 1440.
+    required: false
+    default: '30'
+  max_snapshot_age_seconds:
+    description: Reject a position reading whose timestamp is older than this many seconds, 30 to 86400.
+    required: false
+    default: '900'
+  max_results:
+    description: Maximum ISS position rows requested from the Actor, 1 to 1000. Default 1 keeps the run cheap.
+    required: false
+    default: '1'
+  state_file:
+    description: JSON file storing the previous position and alert cooldown so repeated runs report speed and avoid duplicate alerts. Leave empty to treat every run as new.
+    required: false
+    default: iss-position-state.json
+  output_path:
+    description: File path for the JSON array of normalized position rows.
+    required: false
+    default: iss-position.json
+  csv_output:
+    description: Optional file path for a CSV export of the position rows. Leave empty to skip CSV.
+    required: false
+    default: iss-position.csv
+  digest_output:
+    description: Optional file path for the plain-text digest.
+    required: false
+    default: iss-position-digest.txt
+  slack_webhook_url:
+    description: Optional Slack incoming webhook URL. When set, an overhead alert is posted on runs where alert_due is true.
+    required: false
+    default: ''
+outputs:
+  count:
+    description: Number of new or changed ISS position rows saved, 0 or 1.
+    value: ${{ steps.run.outputs.count }}
+  alert_due:
+    description: True when the ISS is inside the overhead radius and the cooldown has passed.
+    value: ${{ steps.run.outputs.alert_due }}
+  overhead:
+    description: True when the ISS is inside the overhead radius on this run.
+    value: ${{ steps.run.outputs.overhead }}
+  distance_km:
+    description: Distance in kilometers from the observer to the ISS.
+    value: ${{ steps.run.outputs.distance_km }}
+  digest:
+    description: Plain-text digest of the ISS position, ready for Slack or email.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written JSON file.
+    value: ${{ steps.run.outputs.output_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        ISS_OBSERVER_LATITUDE: ${{ inputs.observer_latitude }}
+        ISS_OBSERVER_LONGITUDE: ${{ inputs.observer_longitude }}
+        ISS_OVERHEAD_RADIUS_KM: ${{ inputs.overhead_radius_km }}
+        ISS_ALERT_COOLDOWN_MINUTES: ${{ inputs.alert_cooldown_minutes }}
+        ISS_MAX_SNAPSHOT_AGE_SECONDS: ${{ inputs.max_snapshot_age_seconds }}
+        ISS_MAX_RESULTS: ${{ inputs.max_results }}
+        ISS_STATE_FILE: ${{ inputs.state_file }}
+        ISS_OUTPUT_PATH: ${{ inputs.output_path }}
+        ISS_CSV_PATH: ${{ inputs.csv_output }}
+        ISS_DIGEST_PATH: ${{ inputs.digest_output }}
+        ISS_SLACK_WEBHOOK_URL: ${{ inputs.slack_webhook_url }}
+      run: |
+        python3 "${{ github.action_path }}/scripts/run_iss_position.py" \
+          --output "${{ inputs.output_path }}" \
+          --csv-output "${{ inputs.csv_output }}" \
+          --digest-output "${{ inputs.digest_output }}" \
+          --state-file "${{ inputs.state_file }}" \
+          --github-output "$GITHUB_OUTPUT"

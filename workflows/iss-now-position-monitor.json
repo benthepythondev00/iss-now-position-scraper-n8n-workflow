@@ -1,0 +1,357 @@
+{
+  "name": "Track the ISS overhead with Apify, Slack and Google Sheets",
+  "nodes": [
+    {
+      "id": "iss-overview",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -560
+      ],
+      "parameters": {
+        "content": "## Track the ISS overhead with Apify, Slack and Google Sheets\n\nRuns the [ISS Now Position Scraper](https://apify.com/benthepythondev/iss-now-position-scraper) Actor on a schedule, computes the distance and compass bearing from your observer coordinates to the live International Space Station, logs each new snapshot to Google Sheets and sends a Slack alert when the station is inside your overhead radius.\n\n### Who it's for\nSpace enthusiasts, educators, makers and automation builders who want a scheduled ISS position log or an overhead alert without extra API keys.\n\n### How it works\nThe workflow sends one synchronous HTTP Request to the Actor with a single Apify token, then a Code node validates the snapshot, skips duplicate timestamps and stale readings, calculates distance, bearing, compass direction and ground speed since the previous snapshot, and checks an alert cooldown. Every new position is appended to Google Sheets; only positions inside the overhead radius trigger Slack.\n\n### Setup\n1. Copy a free Apify API token from https://console.apify.com/account/integrations.\n2. Create an n8n Header Auth credential with header `Authorization` and value `Bearer YOUR_APIFY_TOKEN`.\n3. Import this workflow, edit **Set monitor settings**, select the credential on **Get live ISS position**, and replace the Slack webhook URL and Google Sheet ID placeholders.\n4. Execute once to verify the row, then activate **Every 10 minutes**.\n\n### Requirements\nOne Apify API token; never paste a token into the workflow JSON. Slack and Google Sheets are optional destinations. Set `maxSnapshotAgeSeconds` to reject stale source timestamps.\n\n### Customization\nEdit observerLatitude, observerLongitude, overheadRadiusKm, alertCooldownMinutes and maxSnapshotAgeSeconds. On 25 December 2026 the Actor page listed pricing from $2.40 per 1,000 results; Free plan events were $0.00005 per run start and $0.003 per saved result, so the default 10-minute schedule costs about $0.00305 per run and about $13.18 per 30 days if left on around the clock.",
+        "height": 460,
+        "width": 620,
+        "color": 1
+      }
+    },
+    {
+      "id": "iss-section-1",
+      "name": "Section: Schedule and configure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        -360
+      ],
+      "parameters": {
+        "content": "## 1. Schedule and configure\nEdit **Set monitor settings** for observer coordinates, overhead radius, alert cooldown and freshness limit. Click Execute workflow once, then activate **Every 10 minutes**.",
+        "height": 160,
+        "width": 400,
+        "color": 7
+      }
+    },
+    {
+      "id": "iss-section-2",
+      "name": "Section: Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -360
+      ],
+      "parameters": {
+        "content": "## 2. Authorize Apify\nCreate an n8n **Header Auth** credential with header `Authorization` and value `Bearer YOUR_APIFY_TOKEN`, then select it on **Get live ISS position**. The workflow JSON contains no token. A free Apify token works for the default run.",
+        "height": 160,
+        "width": 370,
+        "color": 7
+      }
+    },
+    {
+      "id": "iss-section-3",
+      "name": "Section: Compute ISS proximity",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        590,
+        -360
+      ],
+      "parameters": {
+        "content": "## 3. Compute ISS proximity\nThe Code node validates the snapshot, skips duplicate timestamps and stale readings, computes distance, bearing, compass direction and speed from the previous snapshot, marks overhead passes and checks the alert cooldown in workflow static data.",
+        "height": 160,
+        "width": 430,
+        "color": 7
+      }
+    },
+    {
+      "id": "iss-section-4",
+      "name": "Section: Alert and log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        -360
+      ],
+      "parameters": {
+        "content": "## 4. Alert and log\nReplace the Slack webhook URL in **Set monitor settings** and the Google Sheet ID on **Append to ISS position log**. Every new snapshot is logged; **Alert due?** sends Slack only when the ISS is inside your radius and the cooldown has passed.",
+        "height": 160,
+        "width": 430,
+        "color": 7
+      }
+    },
+    {
+      "id": "iss-schedule",
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -300,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "iss-settings",
+      "name": "Set monitor settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -40,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "iss00000001",
+              "name": "observerLatitude",
+              "value": 51.5074,
+              "type": "number"
+            },
+            {
+              "id": "iss00000002",
+              "name": "observerLongitude",
+              "value": -0.1278,
+              "type": "number"
+            },
+            {
+              "id": "iss00000003",
+              "name": "overheadRadiusKm",
+              "value": 1000,
+              "type": "number"
+            },
+            {
+              "id": "iss00000004",
+              "name": "alertCooldownMinutes",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "iss00000005",
+              "name": "maxSnapshotAgeSeconds",
+              "value": 900,
+              "type": "number"
+            },
+            {
+              "id": "iss00000006",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "iss-run-actor",
+      "name": "Get live ISS position",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~iss-now-position-scraper/run-sync-get-dataset-items?timeout=120&format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\"maxResults\": 1}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "iss-compute",
+      "name": "Compute ISS proximity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Set monitor settings').first().json;\nconst input = $input.all().map((item) => item.json);\nconst clean = (value) => value === null || value === undefined ? '' : String(value).replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim();\nconst toNumber = (value, label, low, high, fallback) => {\n  if (value === null || value === undefined || value === '') {\n    if (fallback !== undefined) return fallback;\n    throw new Error(label + ' is required');\n  }\n  if (typeof value === 'boolean') throw new Error(label + ' must be a number between ' + low + ' and ' + high);\n  const number = Number(value);\n  if (!Number.isFinite(number) || number < low || number > high) {\n    throw new Error(label + ' must be a number between ' + low + ' and ' + high);\n  }\n  return number;\n};\nconst observerLatitude = toNumber(settings.observerLatitude, 'observerLatitude', -90, 90);\nconst observerLongitude = toNumber(settings.observerLongitude, 'observerLongitude', -180, 180);\nconst overheadRadiusKm = toNumber(settings.overheadRadiusKm, 'overheadRadiusKm', 1, 20000, 1000);\nconst alertCooldownMinutes = toNumber(settings.alertCooldownMinutes, 'alertCooldownMinutes', 1, 1440, 30);\nconst maxSnapshotAgeSeconds = toNumber(settings.maxSnapshotAgeSeconds, 'maxSnapshotAgeSeconds', 30, 86400, 900);\nconst round1 = (value) => Math.round(value * 10) / 10;\nconst toRad = (degrees) => degrees * Math.PI / 180;\nconst haversineKm = (lat1, lon1, lat2, lon2) => {\n  const dLat = toRad(lat2 - lat1);\n  const dLon = toRad(lon2 - lon1);\n  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)\n    + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);\n  return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(a)));\n};\nconst bearingDeg = (lat1, lon1, lat2, lon2) => {\n  const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));\n  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2))\n    - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));\n  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;\n};\nconst compassPoint = (degrees) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(degrees / 45) % 8];\nconst unwrap = (value) => {\n  if (value && typeof value === 'object' && !Array.isArray(value) && 'body' in value && ('statusCode' in value || 'headers' in value)) {\n    if (Number(value.statusCode) >= 400) return { error: 'HTTP ' + value.statusCode };\n    return unwrap(value.body);\n  }\n  if (typeof value === 'string') {\n    try {\n      return unwrap(JSON.parse(value));\n    } catch (error) {\n      return { error: 'non-JSON response' };\n    }\n  }\n  if (Array.isArray(value)) return { rows: value };\n  if (value && typeof value === 'object') {\n    if (value.error) return { error: clean(value.error.message || value.error.type || value.error).slice(0, 160) || 'Actor error' };\n    if (Array.isArray(value.items)) return { rows: value.items };\n    if (Array.isArray(value.data)) return { rows: value.data };\n    if (value.status === 'no_results') return { rows: [] };\n    return { rows: [value] };\n  }\n  return { error: 'unexpected response' };\n};\nconst parsedRows = [];\nfor (const raw of input) {\n  const result = unwrap(raw);\n  if (result.error) continue;\n  for (const row of result.rows) parsedRows.push(row);\n}\nconst validRows = [];\nfor (const row of parsedRows) {\n  if (!row || typeof row !== 'object') continue;\n  const timestamp = Number(row.timestamp);\n  const latitude = Number(row.latitude);\n  const longitude = Number(row.longitude);\n  if (!Number.isFinite(timestamp) || timestamp <= 0) continue;\n  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) continue;\n  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) continue;\n  validRows.push({ row, timestamp: Math.trunc(timestamp), latitude, longitude });\n}\nif (!validRows.length) return [];\nvalidRows.sort((a, b) => b.timestamp - a.timestamp);\nconst latest = validRows[0];\nconst nowMs = Date.now();\nconst positionAgeSeconds = Math.max(0, Math.floor(nowMs / 1000) - latest.timestamp);\nif (positionAgeSeconds > maxSnapshotAgeSeconds) return [];\nconst staticData = $getWorkflowStaticData('global');\nconst state = staticData.issPositionsSeen && typeof staticData.issPositionsSeen === 'object' ? staticData.issPositionsSeen : {};\nconst timestamp = latest.timestamp;\nconst latitude = latest.latitude;\nconst longitude = latest.longitude;\nif (Number(state.last_timestamp) === timestamp) return [];\nconst previous = state.last_position && typeof state.last_position === 'object' ? state.last_position : null;\nlet speedKmh = null;\nlet headingDeg = null;\nif (previous) {\n  const prevLat = Number(previous.latitude);\n  const prevLon = Number(previous.longitude);\n  const prevTs = Number(previous.timestamp);\n  const dt = timestamp - prevTs;\n  if (Number.isFinite(prevLat) && Number.isFinite(prevLon) && Number.isFinite(prevTs) && dt > 0 && dt <= 3600) {\n    speedKmh = Math.round(haversineKm(prevLat, prevLon, latitude, longitude) / (dt / 3600));\n    headingDeg = round1(bearingDeg(prevLat, prevLon, latitude, longitude));\n  }\n}\nconst distanceRaw = haversineKm(observerLatitude, observerLongitude, latitude, longitude);\nconst distanceKm = round1(distanceRaw);\nconst bearingRaw = bearingDeg(observerLatitude, observerLongitude, latitude, longitude);\nconst bearing = round1(bearingRaw);\nconst compass = compassPoint(bearingRaw);\nconst overhead = distanceRaw <= overheadRadiusKm;\nconst wasOverhead = previous ? previous.overhead === true : false;\nconst overheadTransition = overhead ? (wasOverhead ? 'inside' : 'entered') : (wasOverhead ? 'left' : 'outside');\nconst lastAlertAt = Number(state.last_alert_at) || 0;\nconst cooldownPassed = !lastAlertAt || nowMs - lastAlertAt >= alertCooldownMinutes * 60 * 1000;\nconst alertDue = overhead && cooldownPassed;\nif (alertDue) state.last_alert_at = nowMs;\nconst trackedPositions = (Number(state.tracked_positions) || 0) + 1;\nstaticData.issPositionsSeen = {\n  last_timestamp: timestamp,\n  last_position: { latitude, longitude, timestamp, overhead },\n  last_alert_at: Number(state.last_alert_at) || 0,\n  tracked_positions: trackedPositions,\n};\nconst observedAt = new Date(timestamp * 1000).toISOString().replace('.000Z', 'Z');\nconst message = clean(latest.row.message);\nconst source = clean(latest.row.source) || 'Open Notify ISS';\nconst scrapedAt = clean(latest.row.scraped_at);\nconst alertMessage = alertDue\n  ? 'ISS overhead alert: ' + distanceKm + ' km away, bearing ' + bearing + ' deg ' + compass + '. Position ' + latitude + ', ' + longitude + ' at ' + observedAt + ' (' + source + ').'\n  : '';\nreturn [{\n  json: {\n    timestamp,\n    observed_at: observedAt,\n    latitude,\n    longitude,\n    message,\n    source,\n    scraped_at: scrapedAt,\n    observer_latitude: observerLatitude,\n    observer_longitude: observerLongitude,\n    distance_km: distanceKm,\n    bearing_deg: bearing,\n    bearing_compass: compass,\n    overhead,\n    overhead_transition: overheadTransition,\n    alert_due: alertDue,\n    position_age_seconds: positionAgeSeconds,\n    speed_kmh: speedKmh,\n    heading_deg: headingDeg,\n    tracked_positions: trackedPositions,\n    alert_message: alertMessage,\n  },\n}];"
+      }
+    },
+    {
+      "id": "iss-if-alert",
+      "name": "Alert due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "iss-alert-due",
+              "leftValue": "={{ $json.alert_due }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "iss-slack",
+      "name": "Send Slack alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Set monitor settings').first().json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.alert_message) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "iss-sheets",
+      "name": "Append to ISS position log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        760,
+        140
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ISS Position Log"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Set monitor settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set monitor settings": {
+      "main": [
+        [
+          {
+            "node": "Get live ISS position",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get live ISS position": {
+      "main": [
+        [
+          {
+            "node": "Compute ISS proximity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute ISS proximity": {
+      "main": [
+        [
+          {
+            "node": "Alert due?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append to ISS position log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert due?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "iss-now-position-monitor-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
